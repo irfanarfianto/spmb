@@ -44,33 +44,47 @@ export async function updateSession(request: NextRequest) {
 
   // IMPORTANT: If you remove getClaims() and you use server-side rendering
   // with the Supabase client, your users may be randomly logged out.
-  const { data } = await supabase.auth.getClaims();
-  const user = data?.claims;
+  const { data: { user } } = await supabase.auth.getUser();
 
-  if (
-    request.nextUrl.pathname !== "/" &&
-    !user &&
-    !request.nextUrl.pathname.startsWith("/login") &&
-    !request.nextUrl.pathname.startsWith("/auth")
-  ) {
-    // no user, potentially respond by redirecting the user to the login page
+  const path = request.nextUrl.pathname;
+
+  // 1. Protection for /auth pages when already logged in
+  if (user && (path.startsWith("/auth/login") || path.startsWith("/auth/sign-up"))) {
+    return NextResponse.redirect(new URL("/", request.url));
+  }
+
+  // 2. Protection for authenticated pages
+  const isAuthRoute = path.startsWith("/auth");
+  const isPublicRoute = path === "/" || isAuthRoute || path.startsWith("/check-result");
+
+  if (!user && !isPublicRoute) {
     const url = request.nextUrl.clone();
     url.pathname = "/auth/login";
     return NextResponse.redirect(url);
   }
 
-  // IMPORTANT: You *must* return the supabaseResponse object as it is.
-  // If you're creating a new response object with NextResponse.next() make sure to:
-  // 1. Pass the request in it, like so:
-  //    const myNewResponse = NextResponse.next({ request })
-  // 2. Copy over the cookies, like so:
-  //    myNewResponse.cookies.setAll(supabaseResponse.cookies.getAll())
-  // 3. Change the myNewResponse object to fit your needs, but avoid changing
-  //    the cookies!
-  // 4. Finally:
-  //    return myNewResponse
-  // If this is not done, you may be causing the browser and server to go out
-  // of sync and terminate the user's session prematurely!
+  // 3. Role-Based Access Control (RBAC)
+  if (user) {
+    // Fetch role from profiles table
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    const role = profile?.role;
+
+    // Define restrictions
+    if (path.startsWith("/admin") && role !== "admin") {
+      return NextResponse.redirect(new URL("/", request.url));
+    }
+    if (path.startsWith("/department") && role !== "department") {
+      return NextResponse.redirect(new URL("/", request.url));
+    }
+    if (path.startsWith("/applicant") && role !== "applicant" && role !== undefined) {
+      return NextResponse.redirect(new URL("/", request.url));
+    }
+  }
 
   return supabaseResponse;
 }
