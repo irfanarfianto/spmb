@@ -4,6 +4,19 @@ Sistem informasi akademik modern yang dirancang untuk mengelola seluruh siklus a
 
 **Live Demo:** [spmb-tawny.vercel.app](https://spmb-tawny.vercel.app/)
 
+## Akun Demo
+
+Untuk mencoba berbagai role dalam sistem, Anda dapat menggunakan akun demo berikut:
+
+| Role | Email | Password | Keterangan |
+| :--- | :--- | :--- | :--- |
+| **Super Admin** | `ica_admin@gmail.com` | `password123` | Akses penuh manajemen user & sistem |
+| **Administrator** | `anton_admin@gmail.com` | `password123` | Pengelola pendaftaran & verifikasi |
+| **Department** | `ahmad_staf@gmail.com` | `password123` | Monitoring pendaftar per departemen |
+| **Applicant** | `test_baru_999@example.com` | `password123` | Simulasi pendaftar baru |
+
+> **Catatan:** Detail kredensial lebih lengkap dapat dilihat pada halaman demo [di sini](https://spmb-tawny.vercel.app/demo/credentials).
+
 ## Tech Stack
 
 - **Backend** : Next.js (Server Actions), Supabase Auth, Supabase Storage (S3-Compatible)
