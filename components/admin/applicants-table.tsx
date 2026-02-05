@@ -83,6 +83,7 @@ export function ApplicantsTable() {
 
   useEffect(() => {
     loadData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleEdit = (user: ApplicantProfile) => {
@@ -102,7 +103,7 @@ export function ApplicantsTable() {
       setUsers(users.map(u => u.id === id ? { ...u, full_name: editName } : u));
       setEditingId(null);
       toast.success("Berhasil update nama user");
-    } catch (err) {
+    } catch {
       toast.error("Gagal update user");
     }
   };
@@ -119,7 +120,7 @@ export function ApplicantsTable() {
       if (error) throw error;
       setUsers(users.filter(u => u.id !== id));
       toast.success("User berhasil dihapus");
-    } catch (err) {
+    } catch {
       toast.error("Gagal menghapus user");
     }
   };

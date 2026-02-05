@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { ShieldCheck, MapPin, Calendar, Clock } from "lucide-react";
+import { ShieldCheck, Calendar, Clock, type LucideIcon } from "lucide-react";
 
 interface StatusTrackerProps {
   status: string;
@@ -14,7 +14,7 @@ export function StatusTracker({
   studyProgram,
   examDate
 }: StatusTrackerProps) {
-  const statusConfig: Record<string, { label: string; color: string; icon: any }> = {
+  const statusConfig: Record<string, { label: string; color: string; icon: LucideIcon }> = {
     pending: { label: "Berkas Belum Lengkap", color: "bg-amber-500", icon: Clock },
     submitted: { label: "Data Terkirim", color: "bg-blue-500", icon: ShieldCheck },
     verified: { label: "Terverifikasi", color: "bg-emerald-500", icon: ShieldCheck },

@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { type User } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { Button } from "@/components/ui/button";
@@ -20,7 +21,7 @@ import {
 
 export default function Home() {
   const [isScrolled, setIsScrolled] = useState(false);
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(null);
   const router = useRouter();
   const supabase = createClient();
 
@@ -53,7 +54,7 @@ export default function Home() {
         } else {
           window.location.href = "/applicant";
         }
-      } catch (err) {
+      } catch {
         // Silently fail or handle error
       }
     };

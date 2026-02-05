@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Search, Loader2, CheckCircle2, XCircle, Clock, GraduationCap } from "lucide-react";
+import { Search, Loader2, CheckCircle2, XCircle, Clock } from "lucide-react";
 import Image from "next/image";
 
 interface EnrollmentResult {

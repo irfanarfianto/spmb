@@ -1,7 +1,7 @@
 import { LoginForm } from "@/components/login-form";
 import { Suspense } from "react";
 import Image from "next/image";
-import { GraduationCap, Landmark, ShieldCheck } from "lucide-react";
+import { GraduationCap, ShieldCheck } from "lucide-react";
 
 export default function Page() {
   return (

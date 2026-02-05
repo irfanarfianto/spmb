@@ -67,7 +67,7 @@ async function getSettings() {
     try {
       if (s.key === 'is_registration_open') settings.is_registration_open = JSON.parse(s.value);
       if (s.key === 'maintenance_mode') settings.maintenance_mode = JSON.parse(s.value);
-    } catch (e) {
+    } catch {
       if (s.key === 'is_registration_open') settings.is_registration_open = s.value === 'true';
       if (s.key === 'maintenance_mode') settings.maintenance_mode = s.value === 'true';
     }

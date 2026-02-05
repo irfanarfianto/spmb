@@ -6,7 +6,6 @@ import {
   Key, 
   Mail, 
   ShieldCheck, 
-  User, 
   Copy, 
   Check, 
   Lock, 

@@ -28,7 +28,7 @@ export function ProgramsManager() {
 
   const loadPrograms = async () => {
     setLoading(true);
-    const { data, error } = await supabase
+    const { data } = await supabase
       .from("study_programs")
       .select("*")
       .order("degree_level", { ascending: true })
@@ -40,6 +40,7 @@ export function ProgramsManager() {
 
   useEffect(() => {
     loadPrograms();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleAdd = async (e: React.FormEvent) => {
@@ -73,7 +74,7 @@ export function ProgramsManager() {
       if (error) throw error;
       setPrograms(programs.filter(p => p.id !== id));
       toast.success("Program Studi dihapus");
-    } catch (err) {
+    } catch {
       toast.error("Gagal menghapus (Mungkin ada pendaftar terkait)");
     }
   };

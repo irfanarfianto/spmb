@@ -83,7 +83,7 @@ export function VerificationClient() {
         const uniqueDocs = Array.from(uniqueDocsMap.values());
 
         // Process URLs for documents (Signed URL for private buckets, Public URL for public buckets)
-        const docs = await Promise.all(uniqueDocs.map(async (doc: any) => {
+        const docs = await Promise.all(uniqueDocs.map(async (doc: Document) => {
            const isPhoto = ['foto', 'photo', 'picture', 'image'].some(k => doc.document_type.toLowerCase().includes(k));
            const bucket = isPhoto ? 'photos' : 'documents';
            

@@ -1,7 +1,7 @@
 import SharedDashboardLayout from "@/components/dashboard/shared-layout";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
-import { Printer, Calendar, User, BookOpen, MapPin, Clock } from "lucide-react";
+import { Calendar, User } from "lucide-react";
 import { PrintButton } from "@/components/applicant/print-button";
 import Image from "next/image";
 
@@ -201,7 +201,7 @@ export default async function ExamCardPage() {
         <div className="flex flex-col gap-3">
           <PrintButton />
           <p className="text-[10px] text-center text-muted-foreground font-medium italic">
-            * Klik tombol di atas untuk mencetak atau menyimpan sebagai PDF. Sesuaikan pengaturan printer ke "Potrait" dan "A4".
+            * Klik tombol di atas untuk mencetak atau menyimpan sebagai PDF. Sesuaikan pengaturan printer ke &quot;Potrait&quot; dan &quot;A4&quot;.
           </p>
         </div>
       </div>

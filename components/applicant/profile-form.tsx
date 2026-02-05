@@ -70,7 +70,10 @@ export function ProfileForm() {
           .eq("user_id", user.id)
           .maybeSingle();
 
-        const enrollment = enrollmentData as any;
+        const enrollment = enrollmentData as { 
+          program_id: number; 
+          study_programs: { degree_level: string }; 
+        } | null;
 
         setFormData({
           fullName: profile?.full_name || "",

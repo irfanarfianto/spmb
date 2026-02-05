@@ -16,7 +16,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { ShieldCheck, LogIn, Mail, Lock } from "lucide-react";
+import { LogIn, Mail, Lock } from "lucide-react";
 
 export function LoginForm({
   className,

@@ -42,8 +42,8 @@ export default async function ApplicantDashboard() {
   const isDocsDone = (docCount || 0) > 0;
   const isExamDone = !!examSelection;
 
-  // Type cast study_programs
-  const sp = enrollment?.study_programs as any;
+  // Handle study_programs type safely
+  const sp = enrollment?.study_programs as unknown as { name: string } | { name: string }[] | null;
   const prodiName = Array.isArray(sp) ? sp[0]?.name : sp?.name;
 
   return (

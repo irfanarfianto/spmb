@@ -25,8 +25,8 @@ export default async function AdminDashboard() {
   const totalApplicants = enrollments?.length || 0;
   const verifiedApplicants = enrollments?.filter(e => e.status === 'verified').length || 0;
   const passedApplicants = enrollments?.filter(e => {
-    const results = e.admission_results as any;
-    const status = Array.isArray(results) ? results[0]?.status : results?.status;
+    const results = e.admission_results as unknown as { status: string } | { status: string }[] | null;
+    const status = Array.isArray(results) ? results[0]?.status : (results as { status: string } | null)?.status;
     return status === 'passed';
   }).length || 0;
   const totalProdi = programs?.length || 0;
@@ -39,7 +39,7 @@ export default async function AdminDashboard() {
     
     // Fix: Handle admission_results potentially being an array or object
     const passed = prodiEnrollments.filter(e => {
-        const results = e.admission_results as any;
+        const results = e.admission_results as unknown as { status: string } | { status: string }[] | null;
         const status = Array.isArray(results) ? results[0]?.status : results?.status;
         return status === 'passed';
     }).length;
