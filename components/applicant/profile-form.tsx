@@ -68,9 +68,9 @@ export function ProfileForm() {
           .from("enrollments")
           .select("program_id, study_programs(degree_level)")
           .eq("user_id", user.id)
-          .single();
+          .maybeSingle();
 
-        const enrollment = enrollmentData as unknown as { program_id: number; study_programs: { degree_level: string } | null } | null;
+        const enrollment = enrollmentData as any;
 
         setFormData({
           fullName: profile?.full_name || "",
@@ -120,15 +120,13 @@ export function ProfileForm() {
         .from("enrollments")
         .select("id")
         .eq("user_id", user.id)
-        .single();
+        .maybeSingle();
 
       if (existing) {
-        // Update
         await supabase.from("enrollments")
           .update({ program_id: parseInt(formData.programId), updated_at: new Date().toISOString() })
           .eq("user_id", user.id);
       } else {
-        // Insert new with random enrollment number mock
         const enrollNo = `PMB-${Math.floor(1000 + Math.random() * 9000)}`;
         await supabase.from("enrollments").insert({
           user_id: user.id,
@@ -146,64 +144,75 @@ export function ProfileForm() {
     }
   };
 
-  if (loading) return <div className="flex justify-center p-8"><Loader2 className="animate-spin" /></div>;
+  if (loading) return <div className="flex justify-center p-12"><Loader2 className="animate-spin text-emerald-500" /></div>;
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 max-w-2xl">
-      {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
-      {success && <Alert className="bg-green-50 border-green-200 text-green-800"><AlertDescription>Data berhasil disimpan!</AlertDescription></Alert>}
+    <form onSubmit={handleSubmit} className="space-y-8 max-w-3xl">
+      {error && (
+        <Alert variant="destructive" className="rounded-2xl border-red-500/20 bg-red-500/5">
+          <AlertDescription className="font-bold text-xs">{error}</AlertDescription>
+        </Alert>
+      )}
+      {success && (
+        <Alert className="rounded-2xl border-emerald-500/20 bg-emerald-500/5 text-emerald-700 dark:text-emerald-400">
+          <AlertDescription className="font-bold text-xs">✓ Data profil berhasil diperbarui!</AlertDescription>
+        </Alert>
+      )}
       
-      <div className="grid md:grid-cols-2 gap-4">
+      <div className="grid md:grid-cols-2 gap-6 bg-zinc-100/30 dark:bg-white/5 p-6 rounded-3xl border border-black/5 dark:border-white/5">
         <div className="space-y-2">
-          <Label htmlFor="fullName">Nama Lengkap</Label>
+          <Label htmlFor="fullName" className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-1">Nama Lengkap</Label>
           <Input 
             id="fullName" 
             value={formData.fullName} 
             onChange={(e) => setFormData({...formData, fullName: e.target.value})}
+            className="h-14 bg-background border-transparent ring-1 ring-border rounded-2xl px-5 font-semibold focus:ring-emerald-500/50"
             required 
           />
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="whatsapp">Nomor WhatsApp</Label>
+          <Label htmlFor="whatsapp" className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-1">Nomor WhatsApp Aktif</Label>
           <Input 
             id="whatsapp" 
             placeholder="0812XXXXXXXX"
             value={formData.whatsappNumber} 
             onChange={(e) => setFormData({...formData, whatsappNumber: e.target.value})}
+            className="h-14 bg-background border-transparent ring-1 ring-border rounded-2xl px-5 font-mono font-semibold focus:ring-emerald-500/50"
             required 
           />
         </div>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-4">
+      <div className="grid md:grid-cols-2 gap-6 bg-zinc-100/30 dark:bg-white/5 p-6 rounded-3xl border border-black/5 dark:border-white/5">
         <div className="space-y-2">
-          <Label htmlFor="education">Pendidikan Terakhir</Label>
+          <Label htmlFor="education" className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-1">Pendidikan Terakhir</Label>
           <Input 
             id="education" 
             placeholder="Contoh: S1 Teknik Informatika"
             value={formData.lastEducation} 
             onChange={(e) => setFormData({...formData, lastEducation: e.target.value})}
+            className="h-14 bg-background border-transparent ring-1 ring-border rounded-2xl px-5 font-semibold focus:ring-emerald-500/50"
             required 
           />
         </div>
 
         <div className="space-y-2 flex flex-col">
-          <Label htmlFor="dob">Tanggal Lahir</Label>
+          <Label htmlFor="dob" className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-1">Tanggal Lahir</Label>
           <Popover>
             <PopoverTrigger asChild>
               <Button
                 variant={"outline"}
                 className={cn(
-                  "w-full justify-start text-left font-normal",
+                  "h-14 bg-background border-transparent ring-1 ring-border rounded-2xl px-5 font-semibold justify-start text-left focus:ring-emerald-500/50",
                   !formData.dateOfBirth && "text-muted-foreground"
                 )}
               >
-                <CalendarIcon className="mr-2 h-4 w-4" />
+                <CalendarIcon className="mr-2 h-4 w-4 text-emerald-500" />
                 {formData.dateOfBirth ? format(new Date(formData.dateOfBirth), "PPP") : <span>Pilih Tanggal</span>}
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-auto p-0">
+            <PopoverContent className="w-auto p-0 rounded-2xl border-none shadow-2xl">
               <Calendar
                 mode="single"
                 selected={formData.dateOfBirth ? new Date(formData.dateOfBirth) : undefined}
@@ -215,17 +224,17 @@ export function ProfileForm() {
         </div>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-4">
+      <div className="grid md:grid-cols-2 gap-6 bg-emerald-500/5 p-6 rounded-3xl border border-emerald-500/10">
         <div className="space-y-2">
-          <Label htmlFor="jenjang">Jenjang Pilihan</Label>
+          <Label htmlFor="jenjang" className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400 ml-1">Jenjang Pilihan</Label>
           <Select 
             value={formData.jenjang} 
             onValueChange={(value: string) => setFormData({...formData, jenjang: value, programId: ""})}
           >
-            <SelectTrigger>
+            <SelectTrigger className="h-14 bg-background border-transparent ring-1 ring-emerald-500/20 rounded-2xl px-5 font-bold text-emerald-700 dark:text-emerald-400">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="rounded-2xl">
               <SelectItem value="S2">Program Magister (S2)</SelectItem>
               <SelectItem value="S3">Program Doktor (S3)</SelectItem>
             </SelectContent>
@@ -233,16 +242,16 @@ export function ProfileForm() {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="program">Program Studi ({formData.jenjang})</Label>
+          <Label htmlFor="program" className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400 ml-1">Program Studi ({formData.jenjang})</Label>
           <Select 
             value={formData.programId} 
             onValueChange={(value: string) => setFormData({...formData, programId: value})}
             disabled={!formData.jenjang}
           >
-            <SelectTrigger>
+            <SelectTrigger className="h-14 bg-background border-transparent ring-1 ring-emerald-500/20 rounded-2xl px-5 font-bold">
               <SelectValue placeholder="Pilih Prodi" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="rounded-2xl">
               {filteredPrograms.map((p) => (
                 <SelectItem key={p.id} value={p.id.toString()}>
                   {p.name}
@@ -253,8 +262,16 @@ export function ProfileForm() {
         </div>
       </div>
 
-      <Button type="submit" disabled={saving}>
-        {saving ? "Menyimpan..." : "Simpan & Lanjutkan"}
+      <Button 
+        type="submit" 
+        className="h-14 w-full md:w-auto md:px-12 bg-emerald-600 hover:bg-emerald-700 text-white font-black uppercase tracking-[0.2em] rounded-2xl shadow-xl shadow-emerald-500/20 transition-all active:scale-95 disabled:opacity-50"
+        disabled={saving}
+      >
+        {saving ? (
+          <span className="flex items-center gap-2 italic">
+            <Loader2 className="animate-spin" size={18} /> Menyimpan...
+          </span>
+        ) : "Simpan & Lanjutkan"}
       </Button>
     </form>
   );

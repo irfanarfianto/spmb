@@ -1,9 +1,8 @@
 import SharedDashboardLayout from "@/components/dashboard/shared-layout";
-import { Button } from "@/components/ui/button";
 import { Users, ShieldAlert, Key, Settings } from "lucide-react";
-import Link from "next/link";
 import { GlobalSettingsForm } from "@/components/admin/global-settings-form";
 import { createClient } from "@/lib/supabase/server";
+import { MenuCard } from "@/components/ui-premium/menu-card";
 
 export default async function SuperAdminDashboard() {
   const initialSettings = await getSettings();
@@ -11,56 +10,41 @@ export default async function SuperAdminDashboard() {
   return (
     <SharedDashboardLayout role="super_admin" title="Super Admin Control Center">
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 mb-8">
-        <div className="p-6 bg-emerald-50 border border-emerald-100 rounded-2xl">
-          <div className="flex items-center gap-4 mb-4">
-             <div className="w-12 h-12 bg-emerald-500 text-white rounded-xl flex items-center justify-center">
-                <Users size={24} />
-             </div>
-             <div>
-                <h3 className="font-bold text-emerald-950">Manage Admins</h3>
-                <p className="text-xs text-emerald-700">Add or remove system administrators.</p>
-             </div>
-          </div>
-          <Link href="/super-admin/users">
-            <Button className="w-full bg-emerald-600 hover:bg-emerald-700">Open Management</Button>
-          </Link>
-        </div>
+        <MenuCard 
+          title="Manage Admins"
+          description="Add or remove system administrators."
+          icon={Users}
+          href="/super-admin/users"
+          buttonText="Open Management"
+          variant="emerald"
+        />
 
-        <div className="p-6 bg-zinc-50 border border-zinc-200 rounded-2xl">
-          <div className="flex items-center gap-4 mb-4">
-             <div className="w-12 h-12 bg-zinc-800 text-white rounded-xl flex items-center justify-center">
-                <ShieldAlert size={24} />
-             </div>
-             <div>
-                <h3 className="font-bold">System Logs</h3>
-                <p className="text-xs text-zinc-500">Monitor all administrative actions.</p>
-             </div>
-          </div>
-          <Link href="/super-admin/logs">
-            <Button variant="outline" className="w-full">View Logs</Button>
-          </Link>
-        </div>
+        <MenuCard 
+          title="System Logs"
+          description="Monitor all administrative actions."
+          icon={ShieldAlert}
+          href="/super-admin/logs"
+          buttonText="View Logs"
+          variant="zinc"
+        />
 
-        <div className="p-6 bg-zinc-50 border border-zinc-200 rounded-2xl">
-          <div className="flex items-center gap-4 mb-4">
-             <div className="w-12 h-12 bg-zinc-800 text-white rounded-xl flex items-center justify-center">
-                <Key size={24} />
-             </div>
-             <div>
-                <h3 className="font-bold">Access Control</h3>
-                <p className="text-xs text-zinc-500">Manage API keys and permissions.</p>
-             </div>
-          </div>
-          <Button variant="outline" className="w-full">Manage Access</Button>
-        </div>
+        <MenuCard 
+          title="Access Control"
+          description="Manage API keys and permissions."
+          icon={Key}
+          buttonText="Manage Access"
+          variant="zinc"
+        />
       </div>
 
       <div className="mt-12">
-        <div className="flex items-center gap-2 mb-6">
-           <Settings size={28} className="text-zinc-400" />
+        <div className="flex items-center gap-3 mb-8">
+           <div className="p-3 bg-muted rounded-2xl">
+              <Settings size={28} className="text-muted-foreground" />
+           </div>
            <div>
-              <h2 className="text-2xl font-bold">Maintenance & Global Settings</h2>
-              <p className="text-muted-foreground text-sm">Kelola variabel sistem dan status operasional pendaftaran.</p>
+              <h2 className="text-2xl font-bold tracking-tight">Maintenance & Global Settings</h2>
+              <p className="text-muted-foreground text-sm font-medium">Konfigurasi operasional sistem dan status pendaftaran real-time.</p>
            </div>
         </div>
         <GlobalSettingsForm initialSettings={initialSettings} />
@@ -72,7 +56,7 @@ export default async function SuperAdminDashboard() {
 // Data fetching helper
 async function getSettings() {
   const supabase = await createClient();
-  const { data } = await supabase.from("site_settings").select("*");
+  const { data } = await supabase.from("settings").select("*");
   
   const settings = {
     is_registration_open: true,
@@ -80,8 +64,13 @@ async function getSettings() {
   };
 
   data?.forEach(s => {
-    if (s.key === 'is_registration_open') settings.is_registration_open = s.value;
-    if (s.key === 'maintenance_mode') settings.maintenance_mode = s.value;
+    try {
+      if (s.key === 'is_registration_open') settings.is_registration_open = JSON.parse(s.value);
+      if (s.key === 'maintenance_mode') settings.maintenance_mode = JSON.parse(s.value);
+    } catch (e) {
+      if (s.key === 'is_registration_open') settings.is_registration_open = s.value === 'true';
+      if (s.key === 'maintenance_mode') settings.maintenance_mode = s.value === 'true';
+    }
   });
 
   return settings;

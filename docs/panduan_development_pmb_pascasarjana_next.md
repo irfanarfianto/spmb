@@ -2,7 +2,7 @@
 
 ## Sistem Penerimaan Mahasiswa Baru (PMB) Pascasarjana S2 & S3
 
-Dokumen ini dibuat sebagai **panduan teknis lengkap** untuk pengembangan aplikasi PMB Pascasarjana menggunakan **Next.js** dan **Supabase**, berdasarkan dokumen studi kasus seleksi programmer PT. GSP.
+Dokumen ini dibuat sebagai **panduan teknis lengkap** untuk pengembangan aplikasi PMB Pascasarjana menggunakan **Next.js** dan **Supabase**.
 
 ---
 

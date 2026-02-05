@@ -54,7 +54,6 @@ export function AppSidebar({ role, user }: AppSidebarProps) {
         label: "Sistem",
         items: [
           { title: "Log Audit", url: "/super-admin/logs", icon: FileText },
-          { title: "Pengaturan Global", url: "/admin/settings", icon: Settings },
         ],
       },
     ],
@@ -119,15 +118,15 @@ export function AppSidebar({ role, user }: AppSidebarProps) {
             <ShieldCheck size={20} />
           </div>
           <div className="flex flex-col overflow-hidden group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:opacity-0">
-            <span className="font-bold text-sm leading-tight text-zinc-900 truncate">PMB PASCASARJANA</span>
-            <span className="text-[10px] text-zinc-500 font-medium truncate uppercase tracking-wider">{role.replace("_", " ")}</span>
+            <span className="font-bold text-sm leading-tight text-sidebar-foreground truncate">PMB PASCASARJANA</span>
+            <span className="text-[10px] text-muted-foreground font-medium truncate uppercase tracking-wider">{role.replace("_", " ")}</span>
           </div>
         </Link>
       </SidebarHeader>
       <SidebarContent>
         {menuGroups[role].map((group) => (
           <SidebarGroup key={group.label}>
-            <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 px-4 py-2">
+            <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 px-4 py-2">
               {group.label}
             </SidebarGroupLabel>
             <SidebarGroupContent>
@@ -147,9 +146,9 @@ export function AppSidebar({ role, user }: AppSidebarProps) {
                         )}
                       >
                         <Link href={item.url}>
-                          <item.icon size={18} className={cn(isActive ? "text-emerald-600" : "text-zinc-400")} />
+                          <item.icon size={18} className={cn(isActive ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground/70")} />
                           <span className="text-sm">{item.title}</span>
-                          {isActive && <div className="ml-auto w-1 h-4 bg-emerald-600 rounded-full" />}
+                          {isActive && <div className="ml-auto w-1 h-4 bg-emerald-600 dark:bg-emerald-400 rounded-full" />}
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -160,14 +159,14 @@ export function AppSidebar({ role, user }: AppSidebarProps) {
           </SidebarGroup>
         ))}
       </SidebarContent>
-      <SidebarFooter className="p-4 border-t border-sidebar-border bg-sidebar">
+      <SidebarFooter className="p-4 border-t border-sidebar-border bg-sidebar/50">
         <div className="flex items-center gap-3 px-2">
-          <div className="h-9 w-9 rounded-full bg-sidebar-accent flex items-center justify-center text-sidebar-foreground font-bold text-xs shrink-0 border border-sidebar-border shadow-sm uppercase">
+          <div className="h-9 w-9 rounded-full bg-emerald-700/10 dark:bg-emerald-400/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center font-bold text-xs shrink-0 border border-emerald-500/20 shadow-sm uppercase">
             {user.full_name.charAt(0)}
           </div>
           <div className="flex flex-col min-w-0 group-data-[collapsible=icon]:hidden">
-            <span className="text-xs font-bold text-zinc-900 truncate">{user.full_name}</span>
-            <span className="text-[10px] text-zinc-500 truncate">{user.email || "User Aktif"}</span>
+            <span className="text-xs font-bold text-foreground truncate">{user.full_name}</span>
+            <span className="text-[10px] text-muted-foreground truncate">{user.email || "User Aktif"}</span>
           </div>
         </div>
       </SidebarFooter>

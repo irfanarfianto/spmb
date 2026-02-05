@@ -17,19 +17,19 @@ export default async function SystemLogsPage() {
   return (
     <SharedDashboardLayout role="super_admin" title="System Audit Logs">
       <div className="bg-card border rounded-2xl overflow-hidden shadow-sm">
-        <div className="p-6 border-b bg-zinc-50/50 flex items-center justify-between">
+        <div className="p-6 border-b bg-muted/30 flex items-center justify-between">
           <div>
             <h3 className="font-bold flex items-center gap-2">
-              <Info className="text-zinc-500" size={18} /> Rekam Jejak Digital
+              <Info className="text-muted-foreground" size={18} /> Rekam Jejak Digital
             </h3>
             <p className="text-xs text-muted-foreground">Memantau 50 aktivitas administrasi terakhir.</p>
           </div>
-          <div className="text-[10px] bg-zinc-200 px-2 py-1 rounded font-bold text-zinc-600">
-            AUTO-RECORDS ENABLED
+          <div className="text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-1 rounded font-bold uppercase tracking-wider border border-emerald-500/20">
+            Auto-Records Enabled
           </div>
         </div>
         <Table>
-          <TableHeader>
+          <TableHeader className="bg-muted/50">
             <TableRow>
               <TableHead className="w-[200px]">Waktu</TableHead>
               <TableHead>Pelaku (Admin)</TableHead>
@@ -49,16 +49,16 @@ export default async function SystemLogsPage() {
                 <TableRow key={log.id}>
                   <TableCell className="text-xs font-mono text-muted-foreground">
                     <span className="flex items-center gap-1">
-                       <Clock size={12} /> {format(new Date(log.created_at), "dd/MM/yyyy HH:mm:ss")}
+                       <Clock size={12} className="text-emerald-500" /> {format(new Date(log.created_at), "dd/MM/yyyy HH:mm:ss")}
                     </span>
                   </TableCell>
-                  <TableCell className="font-bold text-emerald-900">{log.actor_name || "System"}</TableCell>
+                  <TableCell className="font-bold text-emerald-600 dark:text-emerald-400">{log.actor_name || "System"}</TableCell>
                   <TableCell>
-                    <span className="px-2 py-0.5 bg-zinc-100 border text-[10px] font-bold rounded-full uppercase tracking-tighter">
+                    <span className="px-2 py-0.5 bg-muted border text-[10px] font-bold rounded-full uppercase tracking-tighter text-foreground/80 lowercase first-letter:uppercase">
                       {log.action}
                     </span>
                   </TableCell>
-                  <TableCell className="text-xs text-muted-foreground">{log.details}</TableCell>
+                  <TableCell className="text-xs text-muted-foreground leading-relaxed">{log.details}</TableCell>
                 </TableRow>
               ))
             )}

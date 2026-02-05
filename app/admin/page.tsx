@@ -1,8 +1,8 @@
 import SharedDashboardLayout from "@/components/dashboard/shared-layout";
 import { createClient } from "@/lib/supabase/server";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users, BookOpen, CheckCircle, GraduationCap } from "lucide-react";
+import { StatsCard } from "@/components/ui-premium/stats-card";
 
 export default async function AdminDashboard() {
   const supabase = await createClient();
@@ -56,84 +56,77 @@ export default async function AdminDashboard() {
     <SharedDashboardLayout role="admin" title="Admin Control Center">
       {/* Top Stats Cards */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-8">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Pendaftar</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{totalApplicants}</div>
-            <p className="text-xs text-muted-foreground">Semua status</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Terverifikasi</CardTitle>
-            <CheckCircle className="h-4 w-4 text-emerald-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{verifiedApplicants}</div>
-            <p className="text-xs text-muted-foreground">Dokumen lengkap</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Diterima / Lulus</CardTitle>
-            <GraduationCap className="h-4 w-4 text-primary" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{passedApplicants}</div>
-            <p className="text-xs text-muted-foreground">Mahasiswa baru</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Program Studi</CardTitle>
-            <BookOpen className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{totalProdi}</div>
-            <p className="text-xs text-muted-foreground">Aktif menerima</p>
-          </CardContent>
-        </Card>
+        <StatsCard 
+          title="Total Pendaftar"
+          value={totalApplicants}
+          description="SEMUA STATUS"
+          icon={Users}
+          variant="zinc"
+        />
+        <StatsCard 
+          title="Terverifikasi"
+          value={verifiedApplicants}
+          description="DOKUMEN LENGKAP"
+          icon={CheckCircle}
+          variant="emerald"
+        />
+        <StatsCard 
+          title="Diterima / Lulus"
+          value={passedApplicants}
+          description="MAHASISWA BARU"
+          icon={GraduationCap}
+          variant="indigo"
+        />
+        <StatsCard 
+          title="Program Studi"
+          value={totalProdi}
+          description="AKTIF MENERIMA"
+          icon={BookOpen}
+          variant="amber"
+        />
       </div>
 
       {/* Recap Table per Prodi */}
       <div className="bg-card rounded-2xl border shadow-sm overflow-hidden">
-        <div className="p-6 border-b bg-muted/30">
-           <h3 className="font-bold">Rekapitulasi Pendaftar</h3>
-           <p className="text-xs text-muted-foreground">Statistik pendaftar berdasarkan Program Studi.</p>
+        <div className="p-6 border-b bg-muted/30 flex items-center justify-between">
+           <div>
+              <h3 className="font-bold flex items-center gap-2">
+                 <div className="w-1.5 h-6 bg-emerald-600 rounded-full" />
+                 Rekapitulasi Pendaftar
+              </h3>
+              <p className="text-xs text-muted-foreground font-medium">Statistik pendaftar berdasarkan Program Studi.</p>
+           </div>
         </div>
         <Table>
           <TableHeader className="bg-muted/50">
             <TableRow>
-              <TableHead>Program Studi</TableHead>
-              <TableHead className="text-center">Total Pendaftar</TableHead>
-              <TableHead className="text-center">Terverifikasi</TableHead>
-              <TableHead className="text-center">Dinyatakan Lulus</TableHead>
+              <TableHead className="font-bold uppercase text-[10px] tracking-widest pl-6">Program Studi</TableHead>
+              <TableHead className="text-center font-bold uppercase text-[10px] tracking-widest">Total</TableHead>
+              <TableHead className="text-center font-bold uppercase text-[10px] tracking-widest">Terverifikasi</TableHead>
+              <TableHead className="text-center font-bold uppercase text-[10px] tracking-widest">Lulus</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {prodiStats.length === 0 ? (
               <TableRow>
-                 <TableCell colSpan={4} className="text-center py-12 text-muted-foreground italic">Belum ada data program studi.</TableCell>
+                 <TableCell colSpan={4} className="text-center py-20 text-muted-foreground italic font-medium">Belum ada data program studi.</TableCell>
               </TableRow>
             ) : (
               prodiStats.map((stat) => (
-                <TableRow key={stat.name} className="hover:bg-muted/50">
-                  <TableCell className="font-semibold">{stat.name}</TableCell>
+                <TableRow key={stat.name} className="hover:bg-muted/50 transition-colors">
+                  <TableCell className="font-bold text-foreground/80 pl-6 leading-tight max-w-[300px] py-4">{stat.name}</TableCell>
                   <TableCell className="text-center">
-                    <span className="inline-flex items-center justify-center px-2 py-1 rounded-md bg-zinc-100 font-mono text-xs w-8">
+                    <span className="inline-flex items-center justify-center h-8 w-12 rounded-xl bg-muted font-mono text-xs font-bold ring-1 ring-border">
                       {stat.total}
                     </span>
                   </TableCell>
                   <TableCell className="text-center">
-                    <span className="inline-flex items-center justify-center px-2 py-1 rounded-md bg-emerald-50 text-emerald-700 font-mono text-xs w-8 font-bold border border-emerald-100">
+                    <span className="inline-flex items-center justify-center h-8 w-12 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono text-xs font-bold border-2 border-emerald-500/20">
                       {stat.verified}
                     </span>
                   </TableCell>
                   <TableCell className="text-center">
-                    <span className="inline-flex items-center justify-center px-2 py-1 rounded-md bg-primary/10 text-primary font-mono text-xs w-8 font-bold border border-primary/20">
+                    <span className="inline-flex items-center justify-center h-8 w-12 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-mono text-xs font-bold border-2 border-indigo-500/20">
                       {stat.passed}
                     </span>
                   </TableCell>

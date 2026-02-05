@@ -35,16 +35,47 @@ export function SignUpForm({
     setIsLoading(true);
     setError(null);
 
-    // 1. Generate Nomor Seri (Tahun + 5 Digit Acak)
-    const year = new Date().getFullYear();
-    const randomSerial = Math.floor(10000 + Math.random() * 90000);
-    const generatedSerial = `${year}${randomSerial}`;
-
-    // 2. Generate PIN Otomatis (6 Digit Acak)
-    const generatedPin = Math.floor(100000 + Math.random() * 899999).toString();
-
+    // 1. Validasi Jadwal & Status Sistem
     try {
-      // 1. CEK APAKAH SUDAH AKTIF DI PROFILES (AUTH PERMANEN)
+      const { data: settingsData } = await supabase
+        .from("settings")
+        .select("key, value");
+      
+      const getSetting = (key: string) => {
+        const val = settingsData?.find(s => s.key === key)?.value;
+        try { return JSON.parse(val || ""); } catch { return val; }
+      };
+
+      const maintenance = getSetting("maintenance_mode");
+      const regOpen = getSetting("is_registration_open");
+      const startDate = getSetting("registration_start_date");
+      const endDate = getSetting("registration_end_date");
+
+      if (maintenance === true) {
+        throw new Error("Sistem sedang dalam pemeliharaan rutin. Mohon coba lagi beberapa saat lagi.");
+      }
+
+      if (regOpen === false) {
+        throw new Error("Pendaftaran akun baru saat ini sedang ditutup oleh administrator.");
+      }
+
+      const now = new Date();
+      if (startDate && new Date(startDate) > now) {
+        throw new Error(`Pendaftaran belum dibuka. Silakan kembali pada tanggal ${new Date(startDate).toLocaleDateString('id-ID')}.`);
+      }
+      if (endDate && new Date(endDate + "T23:59:59") < now) {
+        throw new Error("Masa pendaftaran telah berakhir. Silakan hubungi sekretariat PMB.");
+      }
+
+      // 2. Generate Nomor Seri (Tahun + 5 Digit Acak)
+      const year = now.getFullYear();
+      const randomSerial = Math.floor(10000 + Math.random() * 90000);
+      const generatedSerial = `${year}${randomSerial}`;
+
+      // 3. Generate PIN Otomatis (6 Digit Acak)
+      const generatedPin = Math.floor(100000 + Math.random() * 899999).toString();
+
+      // 4. CEK APAKAH SUDAH AKTIF DI PROFILES (AUTH PERMANEN)
       const { data: existingProfile } = await supabase
         .from("profiles")
         .select("id")
@@ -55,8 +86,8 @@ export function SignUpForm({
         throw new Error("Email ini sudah terdaftar dan aktif. Silakan masuk ke dashboard.");
       }
 
-      // 2. UPSERT KE TABEL REGISTRASI (Ganti data lama jika belum aktif)
-      const { error } = await supabase
+      // 5. UPSERT KE TABEL REGISTRASI (Ganti data lama jika belum aktif)
+      const { error: upsertError } = await supabase
         .from("registrations")
         .upsert({
           email,
@@ -66,7 +97,7 @@ export function SignUpForm({
           status: 'pending'
         }, { onConflict: 'email' });
 
-      if (error) throw error;
+      if (upsertError) throw upsertError;
 
       // Berhasil: Tampilkan data pendaftaran baru ke pengguna
       setSuccessData({
@@ -74,8 +105,8 @@ export function SignUpForm({
         pin: generatedPin
       });
 
-    } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "Terjadi kesalahan pendaftaran.");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Terjadi kesalahan pendaftaran.");
     } finally {
       setIsLoading(false);
     }

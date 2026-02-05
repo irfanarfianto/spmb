@@ -52,10 +52,10 @@ export function CreateUserForm() {
   }
 
   return (
-    <Card className="border-2">
+    <Card className="border-2 bg-card/50 backdrop-blur-sm">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <UserPlus className="text-emerald-600" /> Tambah User Baru
+          <UserPlus className="text-emerald-600 dark:text-emerald-400" /> Tambah User Baru
         </CardTitle>
         <CardDescription>
           Super Admin dapat membuat akun Admin atau Staf Prodi langsung dari sini.

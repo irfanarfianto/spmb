@@ -24,14 +24,16 @@ export default function Home() {
   const router = useRouter();
   const supabase = createClient();
 
+  const [mounted, setMounted] = useState(false);
+
   useEffect(() => {
+    setMounted(true);
     const checkUser = async () => {
       try {
         const { data: { user: activeUser } } = await supabase.auth.getUser();
         if (!activeUser) return;
         
         setUser(activeUser);
-        console.log("SPMB Debug: User found", activeUser.id);
         
         const { data: profile, error: profileError } = await supabase
           .from("profiles")
@@ -40,11 +42,8 @@ export default function Home() {
           .maybeSingle();
 
         if (profileError) {
-          console.error("SPMB Debug: Profile fetch error", profileError);
           return;
         }
-
-        console.log("SPMB Debug: Profile role", profile?.role);
 
         if (profile?.role) {
           if (profile.role === "super_admin") window.location.href = "/super-admin";
@@ -52,12 +51,10 @@ export default function Home() {
           else if (profile.role === "department") window.location.href = "/department";
           else if (profile.role === "applicant") window.location.href = "/applicant";
         } else {
-          // Fallback: Jika profil belum tersinkron, anggap pendaftar baru
-          console.log("SPMB Debug: No role found, defaulting to applicant");
           window.location.href = "/applicant";
         }
       } catch (err) {
-        console.error("SPMB Debug: Fatal auth check error", err);
+        // Silently fail or handle error
       }
     };
     checkUser();
@@ -68,6 +65,8 @@ export default function Home() {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, [router, supabase]);
+
+  if (!mounted) return null;
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground font-sans selection:bg-emerald-500/30">
@@ -392,7 +391,7 @@ export default function Home() {
                          "Pendidikan Agama Islam", "Pendidikan Bahasa Arab", 
                          "Hukum Keluarga Islam", "Ekonomi Syariah", "Pendidikan Guru MI"
                        ].map(prodi => (
-                         <div key={prodi} className="flex items-center gap-3 p-4 rounded-xl bg-muted/20 border border-transparent hover:border-emerald-500/20 hover:bg-emerald-500/5 transition-all cursor-default">
+                         <div key={`magister-${prodi}`} className="flex items-center gap-3 p-4 rounded-xl bg-muted/20 border border-transparent hover:border-emerald-500/20 hover:bg-emerald-500/5 transition-all cursor-default">
                             <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
                             <span className="text-sm font-bold text-foreground/80 lowercase first-letter:uppercase tracking-tight">{prodi}</span>
                          </div>
@@ -421,7 +420,7 @@ export default function Home() {
                        {[
                         "Pendidikan Agama Islam", "Studi Islam", "Ilmu Syariah"
                        ].map(prodi => (
-                         <div key={prodi} className="flex items-center gap-3 p-4 rounded-2xl bg-white/5 hover:bg-white/10 hover:translate-x-2 transition-all cursor-default">
+                         <div key={`doktor-${prodi}`} className="flex items-center gap-3 p-4 rounded-2xl bg-white/5 hover:bg-white/10 hover:translate-x-2 transition-all cursor-default">
                             <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full" />
                             <span className="text-sm font-bold text-white/80 lowercase first-letter:uppercase tracking-tight">{prodi}</span>
                          </div>
